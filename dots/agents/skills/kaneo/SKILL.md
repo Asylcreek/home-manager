@@ -1,6 +1,6 @@
 ---
 name: kaneo
-description: Read, create, and manage Kaneo tasks, including opening images in task descriptions and comments.
+description: Read, create, and manage Kaneo tasks, including opening and uploading images in task descriptions and comments.
 ---
 
 # Kaneo
@@ -9,24 +9,53 @@ Use the Kaneo MCP tools to manage tasks in the Asylcreek workspace.
 
 ## Task images
 
+Use `scripts/kaneo_images.py` (relative to this skill directory) for
+downloading and uploading Kaneo-hosted images. It reads `KANEO_API_KEY`
+from the environment, sends it only to allowed Kaneo routes, never
+passes it to presigned storage URLs, and refuses redirects.
+
+### Downloading
+
 When reading a task, automatically download and open any Kaneo-hosted
 images in its description and in comments you read. The MCP tools return
-image links as text. Fetch the image with the existing `KANEO_API_KEY`
-in the `x-api-key` header, save it to a private temporary file, and open
-it with your local image viewer or image tool.
-
-Send the key only to `https://kaneo.asylcreek.xyz/api/asset/<id>`. Resolve
-relative asset URLs against that origin. Keep the key out of command
-arguments and logs, and do not follow redirects with the key.
+image links as text.
 
 ```sh
-printf 'header = "x-api-key: %s"\n' "$KANEO_API_KEY" |
-  curl --config - --fail --silent --show-error --max-time 30 \
-    --output "$image_file" "$asset_url"
+python3 scripts/kaneo_images.py download <asset_url_or_id>
 ```
+
+The script resolves relative `/api/asset/<id>` paths against
+`https://kaneo.asylcreek.xyz`, saves the image to a private (`0600`)
+temporary file with an extension inferred from `Content-Type`, and
+prints the path. Open that file with your local image viewer or image
+tool.
 
 If the key is unavailable or the download fails, report which image you
 could not open.
+
+### Uploading
+
+The MCP tools cannot attach images, but the Kaneo API can. Use it when a
+screenshot or diagram clarifies a task description or comment.
+
+Create the task first, then upload against its `taskId`:
+
+```sh
+python3 scripts/kaneo_images.py upload <task_id> <file> --surface description
+```
+
+Use `--surface comment` for comments. The script prints the asset URL;
+embed `![short description](<url>)` via `update_task` or
+`create_task_comment`.
+
+- Crop screenshots to the relevant area; avoid full-screen Retina captures.
+- Check images for secrets, tokens, or private data before uploading.
+- If the key is unavailable or the upload fails, report which image could
+  not be attached.
+- If you need to verify an upload, download the returned asset URL with
+  `scripts/kaneo_images.py download`.
+- For draft uploads before task creation or route changes, check the
+  OpenAPI spec at `https://kaneo.asylcreek.xyz/api/openapi`.
 
 ## Task creation
 
