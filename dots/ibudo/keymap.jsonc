@@ -63,7 +63,7 @@
         "<leader> p s": "ssh.open_new_pane_modal",
         "<leader> p m": ["ssh.new_pane", { "host": "mini" }],
         "<leader> p b": "browser.open_url",
-        "<leader> p c": "git.open_changes",
+        "<leader> p c": "git.open_diff_pane",
         "<leader> g g": "workspace_tab.toggle_git_sidebar",
         "<leader> u f": "ssh.upload_files",
       },
