@@ -13,7 +13,7 @@ read_user_config = true
 
 [keymap]
 leader = "ctrl-."
-leader_timeout_ms = 1500
+leader_timeout_ms = 300
 
 [terminal]
 when_last_pane_exits = "close_workspace_tab"
