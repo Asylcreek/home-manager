@@ -16,7 +16,7 @@
         "cmd-7": ["workspace_tab.goto", { "index": 7 }],
         "cmd-8": ["workspace_tab.goto", { "index": 8 }],
         "cmd-9": ["workspace_tab.goto", { "index": 9 }],
-        // "cmd-0": ["workspace_tab.goto", { "index": 0 }],
+        "cmd-0": null,
         "ctrl-tab": "workspace_tab.next",
         "ctrl-shift-tab": "workspace_tab.previous",
 
@@ -58,10 +58,10 @@
             "mode": "current_window",
           },
         ],
+        "<leader> s": { "group": "Snippets" },
         "<leader> s c": "snippets.open_create_modal",
         "<leader> s o": "workspace_tab.toggle_snippets_sidebar",
-        "<leader> p s": "ssh.open_new_pane_modal",
-        "<leader> p m": ["ssh.new_pane", { "host": "mini" }],
+        "<leader> p": { "group": "New Pane" },
         "<leader> p b": "browser.open_url",
         "<leader> p c": "git.open_diff_pane",
         "<leader> g g": "workspace_tab.toggle_git_sidebar",
@@ -99,5 +99,5 @@
         // "backspace": ["git.discard_selected", { "target": "selection" }],
       },
     },
-  ]
+  ],
 }
