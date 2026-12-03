@@ -16,7 +16,7 @@
         "cmd-7": ["workspace_tab.goto", { "index": 7 }],
         "cmd-8": ["workspace_tab.goto", { "index": 8 }],
         "cmd-9": ["workspace_tab.goto", { "index": 9 }],
-        // "cmd-0": ["workspace_tab.goto", { "index": 0 }],
+        "cmd-0": null,
         "ctrl-tab": "workspace_tab.next",
         "ctrl-shift-tab": "workspace_tab.previous",
 
