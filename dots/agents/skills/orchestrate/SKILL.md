@@ -49,6 +49,11 @@ Pick the route that matches your current environment and target.
   manages isolation.
 - Use native subagents only for same-provider work that needs no extra
   options or separate checkout.
+- **T3 Code only:** `delegate_task` runs one-shot per call, so
+  plan-then-implement uses a planning `delegate_task` (prompted to
+  return a plan without editing files) followed by an implementation
+  `delegate_task` with the agreed plan. Do not use `t3_thread_send` or
+  plan mode.
 
 ### Outside T3 Code
 
@@ -65,6 +70,10 @@ codex exec \
 ```
 
 Supply the brief through stdin. Do not alter global CLI config or auth.
+
+`codex exec` is also one-shot, so use the same two-pass brief pattern
+(plan-only pass, then implementation pass with the agreed plan). Native
+multi-turn subagents can agree on the plan in-thread before editing.
 
 ### Remote machines
 
@@ -106,6 +115,10 @@ remote machine instead of fighting SSH restrictions.
 **Conductor owns:**
 
 - Breaking work into slices and sequencing waves.
+- Dispatching a fresh writer or reviewer for each new slice or review.
+  Do not reuse a worker after its assigned work is finished (sending
+  review fixes back to the same writer for its own slice is fine when
+  the runtime supports it).
 - Writing self-contained briefs.
 - Integrating worktree branches onto the task branch and resolving
   merge conflicts.
@@ -120,6 +133,19 @@ remote machine instead of fighting SSH restrictions.
 - Running slice-level builds and tests before reporting back.
 - Committing verified changes on their worktree branch before handback.
 - Verbose test execution, code review, or GUI inspection when assigned.
+
+**Plan before writing on non-trivial slices:**
+
+Unless a slice is trivial or its exact edits are already pinned down by
+the brief, have each writer propose a short plan first (files to touch,
+approach, edge cases, and any deviations from the brief) and agree on
+it before writing code.
+
+- For multi-turn workers, have the writer send the plan and wait for
+  approval before editing.
+- For one-shot workers, instruct the planning pass to return only the
+  plan without editing files, align on it, and include the agreed plan
+  in the implementation brief.
 
 Workers start with no conversation history. Every brief must include:
 
@@ -183,7 +209,7 @@ continue. Stop and escalate to the user only when:
 - An action risks production state, destructive changes, or requires
   credentials or approvals you do not have.
 - A slice stays blocked after two distinct attempts such as better
-  context, a smaller split, or a stronger model.
+  context, a revised plan, or a smaller split.
 
 ## Cleanup and handback
 
