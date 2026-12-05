@@ -79,6 +79,8 @@ in {
 
     initContent = lib.mkMerge [
       (lib.mkBefore ''
+        fpath=("$HOME/.grok/completions/zsh" $fpath)
+
         zstyle ':autocomplete:*' delay 0.1
         zstyle ':autocomplete:*' timeout 1.5
         zstyle ':autocomplete:*' min-input 2
@@ -139,6 +141,9 @@ in {
 
         [ -r "$HOME/.ibudo/shell-integration/ibudo.zsh" ] &&
         . "$HOME/.ibudo/shell-integration/ibudo.zsh"
+
+        # grok
+        export PATH="$HOME/.grok/bin:$PATH"
 
       ''
       (lib.mkAfter ''
