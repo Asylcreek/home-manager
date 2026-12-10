@@ -16,8 +16,8 @@ focused worker until the shape of the work is clear.
 
 All defaults can be overridden by the user's prompt.
 
-- **Code writers:** GPT-6.2 Sol, Medium reasoning, Standard speed.
-- **Review gate:** Use `sol-loop` by default after each major
+- **Code writers:** Claude Sonnet 5.5, High effort.
+- **Review gate:** Use `review-loop` by default after each major
   integrated slice or risky boundary, and once over the full branch
   diff before finishing.
 - **Test and build runners:** Delegate slow builds and verbose test
@@ -59,19 +59,17 @@ Pick the route that matches your current environment and target.
 
 - Use your native subagent tool when it supports the requested model
   and isolation.
-- For GPT-6.2 Sol over CLI, run from the target checkout or worktree:
+- For Claude Sonnet 5.5 over CLI, run from the target checkout or worktree:
 
 ```sh
-codex exec \
-  --model gpt-6.2-sol \
-  -c model_reasoning_effort=medium \
-  -c service_tier=default \
-  -
+claude -p \
+  --model claude-sonnet-5-5 \
+  --effort high
 ```
 
 Supply the brief through stdin. Do not alter global CLI config or auth.
 
-`codex exec` is also one-shot, so use the same two-pass brief pattern
+`claude -p` is also one-shot, so use the same two-pass brief pattern
 (plan-only pass, then implementation pass with the agreed plan). Native
 multi-turn subagents can agree on the plan in-thread before editing.
 
@@ -168,8 +166,8 @@ Workers start with no conversation history. Every brief must include:
 3. Keep the task branch at clean, verified milestones. Commit conductor
    glue fixes or conflict resolutions cleanly, and never land
    known-broken state onto the task branch.
-4. Run `sol-loop` after each major integrated slice or risky boundary,
-   and run a final `sol-loop` over the full branch diff before
+4. Run `review-loop` after each major integrated slice or risky boundary,
+   and run a final `review-loop` over the full branch diff before
    handback. Verify every finding yourself before fixing or pushing
    back.
 5. For GUI tests, inspect returned screenshots yourself before claiming
@@ -219,6 +217,6 @@ continue. Stop and escalate to the user only when:
 2. Run final verification on the integrated branch.
 3. Report concisely:
    - Branch, commits, and completed slices.
-   - Review summary from `sol-loop`, including declined findings.
+   - Review summary from `review-loop`, including declined findings.
    - Verification results and any remaining gaps.
    - Follow-up issues filed and any unresolved blockers.
