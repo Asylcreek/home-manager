@@ -1,15 +1,15 @@
 ---
-name: sol-loop
-description: Use when asked for a sol loop or independent Sol review.
+name: review-loop
+description: Use when asked for a review loop or independent code review.
 ---
 
-Use GPT-6.2 Sol as an independent reviewer. The implementing agent
+Use Claude Opus 5.5 as an independent reviewer. The implementing agent
 owns diagnosis, fixes, and verification.
 
 ## Defaults
 
-- Model: GPT-6.2 Sol.
-- Reasoning: Medium. Use Standard speed.
+- Model: Claude Opus 5.5.
+- Effort: Medium.
 - One reviewer per round. The reviewer must not delegate.
 - At most 3 rounds, stopping earlier when the change is approved.
 - Do not switch models, increase effort, or extend the budget silently.
@@ -37,9 +37,9 @@ to inspect the change independently.
 When T3 orchestration tools are available:
 
 - Inspect `orchestrator_capabilities`.
-- Resolve GPT-6.2 Sol from the advertised models.
+- Resolve Claude Opus 5.5 (`claude-opus-5-5`) from the advertised models.
 - Use `delegate_task` with review role and async mode, following its
-  actual schema. Request Medium and Standard when supported.
+  actual schema. Request `effort: "medium"` when supported.
 - Verify the reviewer can read the checkout containing the changes,
   including uncommitted and untracked files.
 - Save the task ID and wait through the available completion mechanism.
@@ -50,22 +50,20 @@ actual changes, use the CLI route if available.
 
 ### Terminal / CLI fallback
 
-Run Codex from the same repository checkout:
+Run Claude Code from the same repository checkout:
 
 ```sh
-codex exec \
-  --model gpt-6.2-sol \
-  --sandbox read-only \
-  -c model_reasoning_effort=medium \
-  -c service_tier=default \
-  -
+claude -p \
+  --model claude-opus-5-5 \
+  --effort medium \
+  --permission-mode plan
 ```
 
 Supply the assembled review brief and reviewer instructions through
 stdin. Capture the final response and exit status. Use the shell tool's
 background execution support when needed, then wait for completion.
 
-Do not alter global Codex configuration or authentication.
+Do not alter global Claude configuration or authentication.
 If neither route works, report the blocker. Do not substitute a model.
 
 ## Reviewer instructions
@@ -94,8 +92,8 @@ material verification gaps. Keep the response concise.
 
 ## Evaluate and fix
 
-- Verify every finding independently. Do not accept it just because Sol
-  reported it.
+- Verify every finding independently. Do not accept it just because the
+  reviewer reported it.
 - Before changing code, establish whether the cause is code, config,
   stale state, data, or workflow.
 - Fix confirmed issues with the smallest appropriate change.
