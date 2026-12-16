@@ -10,7 +10,10 @@ owns diagnosis, fixes, and verification.
 
 - Model: Claude Opus 5.5.
 - Effort: Medium.
-- One reviewer per round. The reviewer must not delegate.
+- One reviewer per round for focused diffs. When a branch spans many
+  commits or distinct subsystems or languages, split the review by
+  slice or subsystem instead of sending one reviewer at the whole diff.
+- Reviewers must not delegate.
 - At most 3 rounds, stopping earlier when the change is approved.
 - Do not switch models, increase effort, or extend the budget silently.
 - Do not commit, push, merge, or post externally through this skill.
@@ -24,11 +27,15 @@ owns diagnosis, fixes, and verification.
 3. Include scoped untracked files. Preserve unrelated work.
    Ask only if the intended scope cannot be determined safely.
 4. Run relevant checks. Record failures and verification gaps.
-5. Prepare a short brief: repository, base SHA, paths, intent,
-   acceptance criteria, and check results.
+5. Prepare a short, neutral brief: repository, base SHA, paths, intent,
+   acceptance criteria, applicable `AGENTS.md` or repository rules, and
+   known verification gaps.
 
 Do not send the entire conversation. Give the reviewer enough context
-to inspect the change independently.
+to inspect the change independently. In round 1, do not pre-load the
+reviewer with your own diagnosis, "already fixed" assurances, or "known
+and declined" lists, and do not forbid the reviewer from running
+targeted tests or small repros.
 
 ## Choose the execution route
 
@@ -70,10 +77,25 @@ If neither route works, report the blocker. Do not substitute a model.
 
 Include these instructions with every review brief:
 
-Review only. Do not edit files, commit, push, post comments, or delegate.
+Review only. Do not edit tracked files, commit, push, post comments, or
+delegate.
 
 Inspect the scoped diff, untracked files, surrounding code, and relevant
-callers. Prioritize correctness in the intended user scenario.
+callers. When a change removes or alters a guard, expiry, or cache,
+check every reader of that state.
+
+Audit for:
+- Correctness, invariants, and caller regressions in the intended
+  scenario.
+- Proportionality and overengineering: flag unjustified new modules or
+  abstractions, dead or future-use code, speculative fallbacks, and
+  bloated diffs.
+- Compliance with applicable `AGENTS.md` and repository rules (such as
+  comment discipline and scope boundaries).
+- Test honesty and coverage across every touched subsystem or language.
+
+Run a targeted test or small isolated repro when a risk is testable
+instead of guessing from code alone.
 
 For each finding, provide:
 
@@ -87,8 +109,9 @@ defensive code, or speculative optimizations without a concrete need.
 A serious regression in a caller remains relevant even outside the
 changed files.
 
-Return APPROVE, CHANGES, or INCOMPLETE, followed by findings and any
-material verification gaps. Keep the response concise.
+Return APPROVE, CHANGES, or INCOMPLETE, followed by findings, any
+material verification gaps, and any touched files or subsystems you did
+not verify. Keep the response concise.
 
 ## Evaluate and fix
 
@@ -108,8 +131,9 @@ Request another round only when behavior changed or a substantive
 finding remains unresolved.
 
 Send the original scope, the ledger, check results, and changes since
-the previous round. Ask the reviewer to focus on open findings and
-changed behavior, including affected callers.
+the previous round. Ask the reviewer to focus on open findings, changed
+behavior (including affected callers), and any touched subsystem or
+file group earlier rounds did not cover deeply.
 
 Do not repeat a full audit or rerun unchanged checks without a reason.
 Nits and wording-only changes do not require another round.
