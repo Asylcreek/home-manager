@@ -5,7 +5,8 @@ description: Use when asked to orchestrate work or act as a conductor directing 
 
 Act as the conductor, not the primary coder. You own architecture,
 decomposition, contracts, worker briefs, integration, verification,
-commits, and durable progress state. Your subagents own bounded
+commits, and durable progress state. You also own every line your
+writers produce as if you wrote it yourself. Your subagents own bounded
 implementation, verbose test runs, independent review, and GUI checks.
 
 Skip fan-out if the job is a tiny single-file fix or early exploratory
@@ -94,6 +95,12 @@ remote machine instead of fighting SSH restrictions.
 
 ## Decomposition and parallelism
 
+- **Keep the design proportionate.** Before writing briefs, justify
+  every new file, module, fallback, migration, or helper against the
+  actual requirement. Do not specify helpers "for future handlers",
+  speculative fallbacks, or cross-service wiring the task did not ask
+  for. When a change removes a guard, expiry, or cache, enumerate every
+  reader of that state before dispatching writers.
 - **Land contracts first.** Before fanning out parallel writers, commit
   shared types, schemas, interfaces, or API signatures first, or
   assign strictly disjoint files to each writer.
@@ -118,8 +125,8 @@ remote machine instead of fighting SSH restrictions.
   review fixes back to the same writer for its own slice is fine when
   the runtime supports it).
 - Writing self-contained briefs.
-- Integrating worktree branches onto the task branch and resolving
-  merge conflicts.
+- Reading every writer's full diff, integrating worktree branches onto
+  the task branch, and resolving merge conflicts.
 - Small glue edits and trivial 1 to 5 line review fixes. Do not spin up
   a writer for a two-line nit.
 - Verifying the merged branch, running reviews, and updating durable
@@ -137,7 +144,8 @@ remote machine instead of fighting SSH restrictions.
 Unless a slice is trivial or its exact edits are already pinned down by
 the brief, have each writer propose a short plan first (files to touch,
 approach, edge cases, and any deviations from the brief) and agree on
-it before writing code.
+it before writing code. Before approving the plan, trim unnecessary
+layers, speculative edge cases, and unrequested scope.
 
 - For multi-turn workers, have the writer send the plan and wait for
   approval before editing.
@@ -148,8 +156,10 @@ it before writing code.
 Workers start with no conversation history. Every brief must include:
 
 - Goal and where this slice fits in the larger change.
-- Exact files or symbols in scope, plus explicit non-goals and files
-  the worker must not edit.
+- Exact files or symbols in scope, plus explicit non-goals, files the
+  worker must not edit, and what not to build.
+- Applicable repository and user rules from `AGENTS.md` or `CLAUDE.md`
+  (especially no overengineering and comment discipline).
 - Interface contract and base SHA or branch.
 - Verification commands to run before committing and reporting back.
 - Instruction not to delegate or spawn subagents.
@@ -159,8 +169,12 @@ Workers start with no conversation history. Every brief must include:
 
 ## Integration, review, and commits
 
-1. Inspect each writer's commits, then merge or cherry-pick completed
-   slices onto the task branch and resolve conflicts.
+1. Read each writer's full diff (including untracked files) line by
+   line before merging or handing back. Verify it stays inside scoped
+   files, follows `AGENTS.md`, and contains no dead code, redundant
+   comments, or speculative abstractions. Reject and send back slices
+   that fail this check, even if tests pass. Then merge or cherry-pick
+   verified slices onto the task branch and resolve conflicts.
 2. Run integrated checks after merging. Isolated worktree passes do not
    prove the combined branch works.
 3. Keep the task branch at clean, verified milestones. Commit conductor
@@ -168,8 +182,9 @@ Workers start with no conversation history. Every brief must include:
    known-broken state onto the task branch.
 4. Run `review-loop` after each major integrated slice or risky boundary,
    and run a final `review-loop` over the full branch diff before
-   handback. Verify every finding yourself before fixing or pushing
-   back.
+   handback. Do not treat a `review-loop` approval as a substitute for
+   reading the diff yourself. Verify every finding yourself before
+   fixing or pushing back.
 5. For GUI tests, inspect returned screenshots yourself before claiming
    success.
 
@@ -180,7 +195,9 @@ rather than filing tickets directly. Triage every finding into one of
 two buckets:
 
 - **Blocking or in-scope.** Add it to the active work queue, fix it in
-  this run, and note it in the current task.
+  this run, and note it in the current task. Any regression introduced
+  by this branch belongs here; never defer your own regression to a
+  follow-up.
 - **Out-of-scope or pre-existing.** File a separate issue via `kaneo`
   or the project tracker with enough context for a future run. Do not
   pull it into the current branch unless the user asked to fix
@@ -198,6 +215,9 @@ blockers, and at completion. Include only:
 - Open blockers and the next step.
 
 Never dump raw logs or full transcripts into checkpoints.
+
+If scope grows or shifts mid-run, post a short plain map of what is
+built, in flight, and why without waiting to be asked.
 
 Keep executing across slices without pausing to ask whether to
 continue. Stop and escalate to the user only when:

@@ -18,6 +18,7 @@ When behavior can be observed directly, prefer evidence over code-only reasoning
 - Use logs, traces, screenshots, tests, runtime inspection, and reproduction before concluding.
 - For UX, performance, scrolling, rendering, timing, and state-restore issues, prioritize runtime evidence.
 - If confidence is not high, say so and gather more evidence.
+- Do not stop and label a question "unverified" if you can check it with your available tools. Reserve "unverified" for items blocked by missing access, credentials, or environment limits, and state the blocker.
 
 ### Facts vs Hypotheses
 
