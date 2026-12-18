@@ -64,6 +64,7 @@ in {
       "ck" = "CLAUDE_CONFIG_DIR=$HOME/.claude-kimi claude";
       "ccp" = "claude --dangerously-skip-permissions";
       "agy" = "agy --dangerously-skip-permissions";
+      "lg" = "lazygit";
     };
 
     syntaxHighlighting = {

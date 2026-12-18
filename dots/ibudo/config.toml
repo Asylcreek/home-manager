@@ -1,9 +1,14 @@
 [appearance]
-theme_source = "ghostty"
-theme = "gruvbox"
+theme_source = "vscode"
+theme = "installed:shaurya2904.peoples-gruvbox.people-s-gruvbox-cultural-revolution"
 background_opacity = 0.3
 background_glass = "regular"
 
+ui_font = "Maple Mono"
+ui_font_style = "Italic"
+mono_font_style = "Italic"
+bottom_bar = "floating"
+bottom_bar_faded_opacity = 0.15
 [browser]
 default_search_engine = "duckduckgo"
 
@@ -13,11 +18,12 @@ read_user_config = true
 
 [keymap]
 leader = "ctrl-."
-leader_timeout_ms = 300
+leader_timeout_ms = 150
 
 [terminal]
 when_last_pane_exits = "close_workspace_tab"
 
+new_pane_position = "after_current"
 [terminal.profile.global]
 font_family = "Maple Mono"
 font_size = 13.0
