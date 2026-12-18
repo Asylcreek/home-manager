@@ -97,10 +97,12 @@ remote machine instead of fighting SSH restrictions.
 
 - **Keep the design proportionate.** Before writing briefs, justify
   every new file, module, fallback, migration, or helper against the
-  actual requirement. Do not specify helpers "for future handlers",
-  speculative fallbacks, or cross-service wiring the task did not ask
-  for. When a change removes a guard, expiry, or cache, enumerate every
-  reader of that state before dispatching writers.
+  actual requirement. Check sibling code and reuse existing repo
+  helpers and patterns before inventing new ones. Do not specify
+  helpers "for future handlers", speculative fallbacks, or
+  cross-service wiring the task did not ask for. When a change removes
+  a guard, expiry, or cache, enumerate every reader of that state
+  before dispatching writers.
 - **Land contracts first.** Before fanning out parallel writers, commit
   shared types, schemas, interfaces, or API signatures first, or
   assign strictly disjoint files to each writer.

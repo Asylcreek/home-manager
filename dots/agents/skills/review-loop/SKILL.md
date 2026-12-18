@@ -88,8 +88,10 @@ Audit for:
 - Correctness, invariants, and caller regressions in the intended
   scenario.
 - Proportionality and overengineering: flag unjustified new modules or
-  abstractions, dead or future-use code, speculative fallbacks, and
-  bloated diffs.
+  abstractions, reinvented repo helpers, defensive checks on
+  already-trusted internal boundaries, dead or future-use code,
+  speculative fallbacks, and bloated diffs, even if the brief asked for
+  them.
 - Compliance with applicable `AGENTS.md` and repository rules (such as
   comment discipline and scope boundaries).
 - Test honesty and coverage across every touched subsystem or language.
