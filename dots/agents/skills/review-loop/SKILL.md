@@ -3,12 +3,12 @@ name: review-loop
 description: Use when asked for a review loop or independent code review.
 ---
 
-Use Claude Opus 5.5 as an independent reviewer. The implementing agent
+Use Claude Opus 5.6 as an independent reviewer. The implementing agent
 owns diagnosis, fixes, and verification.
 
 ## Defaults
 
-- Model: Claude Opus 5.5.
+- Model: Claude Opus 5.6.
 - Effort: Medium.
 - One reviewer per round for focused diffs. When a branch spans many
   commits or distinct subsystems or languages, split the review by
@@ -44,7 +44,7 @@ targeted tests or small repros.
 When T3 orchestration tools are available:
 
 - Inspect `orchestrator_capabilities`.
-- Resolve Claude Opus 5.5 (`claude-opus-5-5`) from the advertised models.
+- Resolve Claude Opus 5.6 (`claude-opus-5-6`) from the advertised models.
 - Use `delegate_task` with review role and async mode, following its
   actual schema. Request `effort: "medium"` when supported.
 - Verify the reviewer can read the checkout containing the changes,
@@ -61,7 +61,7 @@ Run Claude Code from the same repository checkout:
 
 ```sh
 claude -p \
-  --model claude-opus-5-5 \
+  --model claude-opus-5-6 \
   --effort medium \
   --permission-mode plan
 ```
