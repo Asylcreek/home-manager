@@ -17,7 +17,7 @@ focused worker until the shape of the work is clear.
 
 All defaults can be overridden by the user's prompt.
 
-- **Code writers:** Claude Sonnet 5.5, High effort.
+- **Code writers:** Claude Sonnet 5.6, High effort.
 - **Review gate:** Use `review-loop` by default after each major
   integrated slice or risky boundary, and once over the full branch
   diff before finishing.
@@ -60,11 +60,11 @@ Pick the route that matches your current environment and target.
 
 - Use your native subagent tool when it supports the requested model
   and isolation.
-- For Claude Sonnet 5.5 over CLI, run from the target checkout or worktree:
+- For Claude Sonnet 5.6 over CLI, run from the target checkout or worktree:
 
 ```sh
 claude -p \
-  --model claude-sonnet-5-5 \
+  --model claude-sonnet-5-6 \
   --effort high
 ```
 
