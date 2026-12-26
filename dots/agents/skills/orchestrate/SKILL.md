@@ -50,11 +50,14 @@ Pick the route that matches your current environment and target.
   manages isolation.
 - Use native subagents only for same-provider work that needs no extra
   options or separate checkout.
-- **T3 Code only:** `delegate_task` runs one-shot per call, so
+- **T3 Code only:** `delegate_task` starts a fresh child per call, so
   plan-then-implement uses a planning `delegate_task` (prompted to
   return a plan without editing files) followed by an implementation
-  `delegate_task` with the agreed plan. Do not use `t3_thread_send` or
-  plan mode.
+  `delegate_task` with the agreed plan. Do not use plan mode. Use
+  `t3_thread_send` only for bounded follow-ups on the same slice (such
+  as answering `NEEDS_CONTEXT` or sending review fixes back to that
+  slice's writer); never reuse a worker across unrelated tasks or
+  review rounds.
 
 ### Outside T3 Code
 
@@ -110,9 +113,9 @@ remote machine instead of fighting SSH restrictions.
   builds with separate output or derived-data directories, and pure
   unit tests concurrently in separate worktrees.
 - **Serial lane for shared state.** Serialize anything competing for a
-  shared resource: merges to the task branch, fixed ports, shared
-  databases, debug app launches, desktop GUI focus, simulators, and
-  remote test hosts.
+  shared resource: merges to the task branch, heavy build or test
+  suites on the same host, fixed ports, shared databases, debug app
+  launches, desktop GUI focus, simulators, and remote test hosts.
 - **Protect production.** Never overwrite, restart, or point tests at
   production binaries, live services, or live user data directories.
   Use isolated build outputs and temporary data dirs.
@@ -166,8 +169,9 @@ Workers start with no conversation history. Every brief must include:
 - Verification commands to run before committing and reporting back.
 - Instruction not to delegate or spawn subagents.
 - Required return format: status of `DONE`, `DONE_WITH_CONCERNS`,
-  `NEEDS_CONTEXT`, or `BLOCKED`; commit SHAs and changed files; exact
-  commands run and their results; and any newly discovered issues.
+  `NEEDS_CONTEXT`, or `BLOCKED`; commit SHAs and changed files; every
+  added comment and why the code cannot express it; exact commands run
+  and their results; and any newly discovered issues.
 
 ## Integration, review, and commits
 
@@ -178,15 +182,25 @@ Workers start with no conversation history. Every brief must include:
    that fail this check, even if tests pass. Then merge or cherry-pick
    verified slices onto the task branch and resolve conflicts.
 2. Run integrated checks after merging. Isolated worktree passes do not
-   prove the combined branch works.
+   prove the combined branch works. When a change spans sibling
+   services or repos in the same workspace and they can run locally,
+   verify them together rather than stopping at isolated package tests.
+   Verify actual test execution and fresh builds instead of trusting a
+   wrapper's exit code alone.
 3. Keep the task branch at clean, verified milestones. Commit conductor
    glue fixes or conflict resolutions cleanly, and never land
-   known-broken state onto the task branch.
+   known-broken state onto the task branch. Keep commits local; do not
+   push or open pull requests unless the user asked.
 4. Run `review-loop` after each major integrated slice or risky boundary,
-   and run a final `review-loop` over the full branch diff before
-   handback. Do not treat a `review-loop` approval as a substitute for
+   and run a final **blind** `review-loop` over the full branch diff
+   before handback (especially after multi-slice work or post-review
+   fixes): give the final reviewer only the repository, base SHA, and
+   diff or paths, with no ticket narrative, fix summary, or declined
+   list. Do not treat a `review-loop` approval as a substitute for
    reading the diff yourself. Verify every finding yourself before
-   fixing or pushing back.
+   fixing or pushing back. If behavioral fixes land after a review
+   budget is exhausted, ask the user for one verification pass instead
+   of shipping them unreviewed.
 5. For GUI tests, inspect returned screenshots yourself before claiming
    success.
 
