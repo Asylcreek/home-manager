@@ -93,7 +93,8 @@ Audit for:
   speculative fallbacks, and bloated diffs, even if the brief asked for
   them.
 - Compliance with applicable `AGENTS.md` and repository rules (such as
-  comment discipline and scope boundaries).
+  comment discipline and scope boundaries): check added comments in the
+  diff and flag any that restate the code.
 - Test honesty and coverage across every touched subsystem or language.
 
 Run a targeted test or small isolated repro when a risk is testable
