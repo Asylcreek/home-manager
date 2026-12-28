@@ -25,21 +25,24 @@ Global flags work before or after any subcommand: `--json`, `--namespace IbudoDe
 
 ## Find and read panes (local, SSH, and remote Macs)
 
-Start with `panes` whenever the user refers to a tab or pane by name (including SSH profile names like `mega-prod` whose live terminal title may differ):
+Start with `panes` whenever the user refers to a tab or pane by name (including SSH profile names like `prod-box` whose live terminal title may differ):
 
 ```sh
 scripts/ibudo.py panes                         # all saved panes joined with live terminals
-scripts/ibudo.py panes --filter mega-prod      # filter by profile, label, title, workspace, or ID
+scripts/ibudo.py panes --filter prod-box       # filter by profile, label, title, workspace, or ID
 scripts/ibudo.py panes --live-only             # only panes with running terminals
 scripts/ibudo.py read <pane-or-terminal-id>    # read-only plain screen text, pwd, title, atPrompt
+scripts/ibudo.py read <id> --lines 200         # last 200 lines as plain text, including scrollback
 scripts/ibudo.py read <id> --snapshot          # raw ANSI screen + scrollback replay
 ```
 
 Send input to an existing local or managed SSH terminal:
 
 ```sh
-# Use --if-at-prompt on local zsh and managed SSH bash (>= 4.4) / zsh; fall back to --if-idle on older or non-bash/zsh remote shells
+# Use --if-at-prompt on local and managed SSH bash (>= 4.4) / zsh; fall back to --if-idle on older or non-bash/zsh remote shells
 # Avoid raw literal TAB characters in interactive commands (readline treats TAB as completion)
+# --wait-prompt exits with the command's exit code, or says it is unknown (and exits 0) if the shell does not report one
+# It exits 124 if the prompt does not return in time; the command may still be running
 scripts/ibudo.py send <id> "docker ps -a" --enter --if-at-prompt --wait-prompt --capture
 ```
 
@@ -70,7 +73,7 @@ scripts/ibudo.py ports                         # TCP listeners + process command
 scripts/ibudo.py activity --limit 20           # Ibudo activity log
 scripts/ibudo.py service server.info           # host metadata + advertised methods
 scripts/ibudo.py service ssh.profiles.list     # saved SSH profiles
-scripts/ibudo.py service files.list '{"root":"/Users/asyl","path":"/Users/asyl"}'
+scripts/ibudo.py service files.list '{"root":"/path/to/project","path":"/path/to/project"}'
 ```
 
 Managed SSH sessions belong to the server, one per pane, and every app viewing the pane shows the same session. To recover a pane whose session is down, read its `resource.generation` from `ssh.connections.list`, then reconnect it (see `references/protocol.md` for the rules):
@@ -93,10 +96,10 @@ scripts/ibudo.py ssh-profiles                  # SSH profiles + active SSH pane 
 scripts/ibudo.py git-status --tab tab:active   # Git status for a local tab
 scripts/ibudo.py search "split"                # command palette search with replayable requests
 scripts/ibudo.py search "readme" --scope files # files of the addressed pane's folder (no files without --scope)
-scripts/ibudo.py settings-get terminal.profile.global.font_size
+scripts/ibudo.py settings-get appearance.mono_font_size
 ```
 
-Run allowlisted actions (`ibudo.py action` fetches fresh `app_boot_id`, `context_generation`, and concrete handles automatically):
+Run allowlisted actions (`ibudo.py action` fetches fresh `app_boot_id`, `context_generation`, and concrete handles automatically). Without `--pane`, `--tab` or `--workspace`, an action run from inside an Ibudo pane targets that pane (`$IBUDO_PANE_ID`) and its tab, even if the user has focused another pane. Inside tmux it uses the Ibudo pane tmux was last attached from. Outside a pane, with `--socket` pointing at another app, or with `--pane pane:focused`, it targets the focused pane:
 
 ```sh
 scripts/ibudo.py action pane.split_right
